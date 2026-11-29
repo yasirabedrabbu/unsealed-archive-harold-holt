@@ -10,7 +10,7 @@
     "episode": "python scripts/build.py && node scripts/promote-timeline.mjs",
     "studio": "remotion studio src/index.ts",
     "still": "remotion still src/index.ts Main out/still.png",
-    "render": "remotion render src/index.ts Main out/video.mp4 --codec h264 --crf 18 --scale=0.66667",
+    "render": "remotion render src/index.ts Main out/video_1080.mp4 --codec h264 --crf 18 && node scripts/to-720.mjs",
     "render:1080": "remotion render src/index.ts Main out/video_1080.mp4 --codec h264 --crf 18",
     "typecheck": "tsc --noEmit",
     "tool": "node render-tool/server.mjs",
