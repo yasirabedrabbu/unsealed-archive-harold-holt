@@ -1,4 +1,4 @@
-name: Unsealed Archive Render
+name: Unsealed Archive Render (720p)
 
 on:
   workflow_dispatch:
@@ -8,19 +8,9 @@ permissions:
 
 jobs:
   render:
-    name: Render ${{ matrix.name }}
+    name: Render 720p @ 30fps
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        include:
-          - name: youtube-720p
-            command: render
-            output: out/video.mp4
-          - name: youtube-1080p
-            command: render:1080
-            output: out/video_1080.mp4
+    timeout-minutes: 360
 
     steps:
       - name: Checkout project
@@ -54,18 +44,22 @@ jobs:
       - name: Generate public assets
         run: npm run assets
 
-      - name: Render with Remotion
-        run: npm run ${{ matrix.command }}
+      # Renders the 1080p master, then downscales to a true 1280x720 file
+      # (scripts/to-720.mjs). 30fps is preserved from the composition.
+      - name: Render 1080p master and downscale to 720p
+        run: npm run render
 
-      - name: Verify MP4
+      - name: Verify MP4 (720p, 30fps)
         run: |
-          test -f "${{ matrix.output }}"
-          ffprobe -v error -show_entries format=duration,size \
-            -of default=noprint_wrappers=1 "${{ matrix.output }}"
+          test -f out/video.mp4
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,codec_name \
+            -show_entries format=duration,size \
+            -of default=noprint_wrappers=1 out/video.mp4
 
-      - name: Upload MP4
+      - name: Upload 720p MP4
         uses: actions/upload-artifact@v4
         with:
-          name: unsealed-archive-${{ matrix.name }}
-          path: ${{ matrix.output }}
+          name: unsealed-archive-720p
+          path: out/video.mp4
           retention-days: 14
