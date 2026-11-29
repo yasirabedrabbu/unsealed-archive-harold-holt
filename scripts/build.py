@@ -1,4 +1,4 @@
-import re, json, subprocess, math, os, wave
+import re, json, subprocess, math, os, wave, shutil
 import numpy as np
 
 SR = 44100
@@ -8,9 +8,21 @@ UP = os.environ.get('VOICE_DIR', os.path.join(ROOT, 'assets', 'voice'))  # 1.mp3
 OUT = os.path.join(ROOT, 'public')
 os.makedirs(f'{OUT}/audio', exist_ok=True)
 
+
+def _find_ffmpeg():
+    for cand in (os.environ.get('FFMPEG'), shutil.which('ffmpeg'),
+                 os.path.join(ROOT, 'node_modules', 'ffmpeg-static', 'ffmpeg.exe')):
+        if cand and os.path.exists(cand):
+            return cand
+    raise SystemExit('ffmpeg not found: install ffmpeg, or run `npm i -D ffmpeg-static`')
+
+
+FFMPEG = _find_ffmpeg()
+os.makedirs(f'{OUT}/audio', exist_ok=True)
+
 # ---------------- voice decode
 def decode(f):
-    cmd = ['ffmpeg', '-v', 'error', '-i', f'{UP}/{f}.mp3', '-ac', '1', '-ar', str(SR),
+    cmd = [FFMPEG, '-v', 'error', '-i', f'{UP}/{f}.mp3', '-ac', '1', '-ar', str(SR),
            '-af', 'highpass=f=70,acompressor=threshold=0.12:ratio=3:attack=8:release=120:makeup=2,equalizer=f=3200:t=q:w=1:g=1.5',
            '-f', 'f32le', '-']
     return np.frombuffer(subprocess.run(cmd, capture_output=True).stdout, dtype=np.float32).copy()
@@ -681,7 +693,7 @@ tmp = 'mix_raw.wav'
 pcm = (np.clip(mix, -1, 1).T * 32767).astype('<i2')
 with wave.open(tmp, 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
-subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-ar', '44100', f'{OUT}/audio/master.wav'], check=True)
+subprocess.run([FFMPEG, '-y', '-v', 'error', '-i', tmp, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-ar', '44100', f'{OUT}/audio/master.wav'], check=True)
 
 json.dump(dict(fps=FPS, duration=round(TOTAL, 3), voiceEnd=round(VOICE_END, 3), shots=shots, captions=captions, overlays=OV),
           open(f'{OUT}/timeline.json', 'w'), indent=1)

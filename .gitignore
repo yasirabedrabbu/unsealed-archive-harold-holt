@@ -10,6 +10,11 @@ public/fonts/
 # generated timeline (npm run demo / scripts/build.py)
 src/timeline.json
 
+# source media (large binaries)
+assets/voice/*.mp3
+assets/voice/*.srt
+assets/images/*.jpg
+
 # renders
 out/
 render-tool/.jobs/

@@ -7,6 +7,7 @@
     "demo": "node scripts/make-demo-timeline.mjs",
     "assets": "node scripts/make-assets.mjs",
     "build": "npm run demo && npm run assets",
+    "episode": "python scripts/build.py && node scripts/promote-timeline.mjs",
     "studio": "remotion studio src/index.ts",
     "still": "remotion still src/index.ts Main out/still.png",
     "render": "remotion render src/index.ts Main out/video.mp4 --codec h264 --crf 18 --scale=0.66667",

@@ -30,22 +30,32 @@ never hand-edited: `build.py` for the real episode, `make-demo-timeline.mjs` for
 
 ```bash
 npm install
+npm run episode      # python scripts/build.py + promote real timeline  (voice present)
 npm run build        # demo timeline + public/ assets
+node scripts/doctor.mjs  # verify every file the pipeline needs
 npm run studio       # live preview at http://localhost:3000
 npm run render       # 720p  -> out/video.mp4
 npm run render:1080  # 1080p -> out/video_1080.mp4
 npm run typecheck
+npm run tool         # render tool at http://localhost:3100
 ```
 
 Render specifics: `--scale=0.66667` turns the 1920×1080 composition into 1280×720.
 `remotion.config.ts` sets `concurrency(1)`; on a 4-core machine raise it to 3–4 for ~3× speed.
 
-## Restoring the real 8:08 episode
+## Building the real episode
 
-1. Put `1.mp3`, `2.mp3`, `3.mp3` and `1.srt`, `2.srt`, `3.srt` into `assets/voice/`.
-2. Install ffmpeg + Python with numpy (`pip install numpy`).
-3. `python scripts/build.py` → writes `public/audio/master.wav` (loudnorm −14 LUFS) and `public/timeline.json`… then move that file to `src/timeline.json`.
-4. `npm run assets && npm run render`.
+`assets/voice/` already holds `1-3.mp3` and `1-3.srt`.
+
+1. `npm run episode` — runs `scripts/build.py`, which cuts the spoken citation
+   notes, assembles the voice, synthesises music + SFX, loud-norms to −14 LUFS,
+   and writes `public/audio/master.wav` + `public/timeline.json`; then promotes
+   the timeline to `src/timeline.json`.
+2. `npm run assets` — refresh `public/imgs` (and fonts/grain if missing).
+3. `npm run render`.
+
+ffmpeg comes from `ffmpeg-static` (`node_modules/ffmpeg-static/ffmpeg.exe`), so no
+system install is needed. Python 3 + numpy are required: `python -m pip install numpy`.
 
 ## Asset status
 
