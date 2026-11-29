@@ -37,8 +37,23 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install numpy
+
       - name: Install dependencies
         run: npm ci
+
+      - name: Build timeline and audio
+        run: python scripts/build.py
 
       - name: Render chunk
         run: |
