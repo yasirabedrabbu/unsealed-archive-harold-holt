@@ -39,4 +39,6 @@
   },
   "keywords": [],
   "author": "",
-  "license":
+  "license": "ISC",
+  "type": "commonjs"
+}
