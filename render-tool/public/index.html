@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Unsealed Archive — Render</title>
+<style>
+  :root {
+    --bg: #121110; --panel: #1b1a18; --line: #2c2925; --paper: #F3EDE2;
+    --dim: #A89F90; --amber: #F2A53A; --red: #D8402F; --green: #4E9A62;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--paper);
+    font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background-image: radial-gradient(60% 50% at 20% 0%, rgba(185,120,42,.18), transparent 70%),
+                      radial-gradient(50% 50% at 90% 10%, rgba(120,24,24,.16), transparent 70%);
+    min-height: 100vh;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .5px; }
+  h1 span { color: var(--amber); }
+  .sub { color: var(--dim); margin: 0 0 28px; font-size: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+  .drop {
+    border: 2px dashed var(--line); border-radius: 12px; padding: 34px 20px; text-align: center;
+    cursor: pointer; transition: .18s; color: var(--dim);
+  }
+  .drop:hover, .drop.over { border-color: var(--amber); color: var(--paper); background: rgba(242,165,58,.05); }
+  .drop b { color: var(--paper); display: block; margin-bottom: 6px; font-size: 16px; }
+  .drop small { display: block; margin-top: 10px; font-family: ui-monospace, monospace; font-size: 12px; opacity: .75; }
+  button {
+    background: var(--amber); color: #1a1206; border: 0; border-radius: 8px; padding: 11px 20px;
+    font-weight: 700; font-size: 15px; cursor: pointer; transition: .15s;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.ghost { background: transparent; color: var(--paper); border: 1px solid var(--line); }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 16px 0 0; }
+  .stat { background: #161513; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .8px; }
+  ul.notes { margin: 12px 0 0; padding-left: 18px; font-size: 14px; }
+  ul.notes li { margin: 4px 0; }
+  .err { color: #ff8b7a; } .warn { color: var(--amber); } .ok { color: #7fd39a; }
+  .bar { height: 10px; background: #262320; border-radius: 999px; overflow: hidden; margin: 14px 0 8px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b9782a, var(--amber)); transition: width .4s; }
+  pre { background: #0e0d0c; border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+        font-size: 12px; overflow: auto; max-height: 160px; color: var(--dim); margin: 12px 0 0; }
+  video { width: 100%; border-radius: 10px; margin-top: 14px; background: #000; }
+  .hide { display: none !important; }
+  a.dl { color: var(--amber); text-decoration: none; font-weight: 600; }
+  .muted { color: var(--dim); font-size: 13px; }
+  code { font-family: ui-monospace, monospace; background: #161513; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Unsealed <span>Archive</span> — render</h1>
+  <p class="sub">Upload a bundle as <code>.zip</code>: <code>timeline.json</code>, <code>audio/master.wav</code>, <code>imgs/img01.jpg …</code>. Data only — no code is executed.</p>
+
+  <div class="card">
+    <div id="drop" class="drop">
+      <b>Drop bundle.zip here</b>
+      or click to choose a file
+      <small>timeline.json + audio/master.wav + imgs/</small>
+    </div>
+    <input id="file" type="file" accept=".zip" class="hide" />
+    <div id="uploadStatus" class="muted" style="margin-top:12px"></div>
+  </div>
+
+  <div id="reportCard" class="card hide">
+    <div class="row" style="justify-content:space-between">
+      <strong>Bundle check</strong>
+      <span id="verdict"></span>
+    </div>
+    <div id="stats" class="grid"></div>
+    <ul id="notes" class="notes"></ul>
+  </div>
+
+  <div id="renderCard" class="card hide">
+    <div class="row">
+      <label class="muted">Quality
+        <select id="quality" style="margin-left:8px;background:#161513;color:var(--paper);border:1px solid var(--line);border-radius:6px;padding:7px 10px">
+          <option value="720p" selected>720p (fast)</option>
+          <option value="1080p">1080p</option>
+        </select>
+      </label>
+      <label class="muted">CRF
+        <select id="crf" style="margin-left:8px;background:#161513;color:var(--paper);border:1px solid var(--line);border-radius:6px;padding:7px 10px">
+          <option value="20">20 (smaller)</option>
+          <option value="18" selected>18 (balanced)</option>
+          <option value="16">16 (best)</option>
+        </select>
+      </label>
+      <button id="renderBtn">Render video</button>
+      <span id="queueInfo" class="muted"></span>
+    </div>
+    <div id="progressWrap" class="hide">
+      <div class="bar"><i id="bar"></i></div>
+      <div class="row" style="justify-content:space-between">
+        <span id="stateText" class="muted">…</span>
+        <span id="pct" class="muted"></span>
+      </div>
+      <pre id="log"></pre>
+    </div>
+    <div id="result" class="hide">
+      <video id="video" controls playsinline></video>
+      <p><a id="dl" class="dl" href="#">Download MP4</a> <span id="size" class="muted"></span></p>
+    </div>
+  </div>
+
+  <p class="muted" id="health" style="margin-top:26px"></p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let current = null;
+let timer = null;
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mb = (b) => (b / 1e6).toFixed(1) + ' MB';
+
+async function health() {
+  try {
+    const r = await fetch('/api/health').then((x) => x.json());
+    $('health').textContent = `${r.cores} CPU cores · ${r.busy ? 'rendering now' : 'idle'} · queue ${r.queue}`;
+  } catch { $('health').textContent = 'server unreachable'; }
+}
+health();
+setInterval(health, 5000);
+
+// ---- upload
+$('drop').onclick = () => $('file').click();
+$('file').onchange = (e) => e.target.files[0] && upload(e.target.files[0]);
+['dragenter', 'dragover'].forEach((ev) => $('drop').addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => $('drop').addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', (e) => {
+  const f = e.dataTransfer.files[0];
+  if (f) upload(f);
+});
+
+async function upload(file) {
+  $('uploadStatus').textContent = `uploading ${file.name} (${mb(file.size)})…`;
+  $('reportCard').classList.add('hide');
+  $('renderCard').classList.add('hide');
+  const fd = new FormData();
+  fd.append('bundle', file);
+  try {
+    const r = await fetch('/api/upload', { method: 'POST', body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'upload failed');
+    current = j;
+    $('uploadStatus').textContent = `${file.name} · ${mb(file.size)}`;
+    showReport(j);
+  } catch (e) {
+    $('uploadStatus').innerHTML = `<span class="err">${esc(e.message)}</span>`;
+  }
+}
+
+function showReport(j) {
+  const card = $('reportCard');
+  card.classList.remove('hide');
+  $('verdict').innerHTML = j.ok
+    ? '<span class="ok">ready to render</span>'
+    : `<span class="err">${j.errors.length} error${j.errors.length > 1 ? 's' : ''} — fix before rendering</span>`;
+
+  const s = j.stats || {};
+  $('stats').innerHTML = [
+    ['duration', s.duration ? `${Math.floor(s.duration / 60)}:${String(Math.round(s.duration % 60)).padStart(2, '0')}` : '—'],
+    ['frames', s.frames ?? '—'],
+    ['shots', s.shots ?? '—'],
+    ['images', s.images ?? '—'],
+    ['captions', s.captions ?? '—'],
+    ['overlays', s.overlays ?? '—'],
+    ['fps', s.fps ?? '—'],
+    ['audio', s.audio ? 'yes' : 'silent'],
+  ].map(([k, v]) => `<div class="stat"><b>${esc(v)}</b><span>${k}</span></div>`).join('');
+
+  const notes = [
+    ...j.errors.map((e) => `<li class="err">${esc(e)}</li>`),
+    ...j.warnings.map((w) => `<li class="warn">${esc(w)}</li>`),
+  ];
+  $('notes').innerHTML = notes.join('');
+
+  $('renderCard').classList.toggle('hide', !j.ok);
+}
+
+// ---- render
+$('renderBtn').onclick = async () => {
+  if (!current) return;
+  $('renderBtn').disabled = true;
+  $('result').classList.add('hide');
+  $('progressWrap').classList.remove('hide');
+  $('bar').style.width = '0%';
+  try {
+    const r = await fetch('/api/render', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: current.id, quality: $('quality').value, crf: $('crf').value }),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'could not start');
+    poll();
+  } catch (e) {
+    $('stateText').innerHTML = `<span class="err">${esc(e.message)}</span>`;
+    $('renderBtn').disabled = false;
+  }
+};
+
+function poll() {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const j = await fetch(`/api/jobs/${current.id}`).then((x) => x.json());
+    $('bar').style.width = (j.progress || 0) + '%';
+    $('pct').textContent = j.framesTotal ? `${j.frame || 0} / ${j.framesTotal} frames` : '';
+    $('stateText').textContent = j.state + (j.queueLength ? ` · ${j.queueLength} waiting` : '');
+    $('queueInfo').textContent = j.busy ? 'a render is running' : '';
+    $('log').textContent = (j.log || []).slice(-8).join('\n');
+    if (j.state === 'done') {
+      $('result').classList.remove('hide');
+      $('video').src = `/api/jobs/${current.id}/download`;
+      $('dl').href = `/api/jobs/${current.id}/download`;
+      $('size').textContent = `· ${mb(j.bytes)}`;
+      $('renderBtn').disabled = false;
+      return;
+    }
+    if (j.state === 'failed') {
+      $('stateText').innerHTML = `<span class="err">failed: ${esc(j.error || 'unknown')}</span>`;
+      $('renderBtn').disabled = false;
+      return;
+    }
+    poll();
+  }, 1200);
+}
+</script>
+</body>
+</html>

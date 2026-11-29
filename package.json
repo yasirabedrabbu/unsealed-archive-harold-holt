@@ -1,0 +1,42 @@
+{
+  "name": "unsealed-archive-harold-holt",
+  "version": "1.0.0",
+  "description": "Unsealed Archive - Harold Holt episode (Remotion template)",
+  "main": "index.js",
+  "scripts": {
+    "demo": "node scripts/make-demo-timeline.mjs",
+    "assets": "node scripts/make-assets.mjs",
+    "build": "npm run demo && npm run assets",
+    "studio": "remotion studio src/index.ts",
+    "still": "remotion still src/index.ts Main out/still.png",
+    "render": "remotion render src/index.ts Main out/video.mp4 --codec h264 --crf 18 --scale=0.66667",
+    "render:1080": "remotion render src/index.ts Main out/video_1080.mp4 --codec h264 --crf 18",
+    "typecheck": "tsc --noEmit",
+    "tool": "node render-tool/server.mjs",
+    "bundle": "node scripts/make-bundle.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bebas-neue": "^5.0.0",
+    "@fontsource/inter": "^5.0.0",
+    "@fontsource/special-elite": "^5.0.0",
+    "@remotion/cli": "^4.0.0",
+    "@remotion/renderer": "^4.0.0",
+    "adm-zip": "^0.5.16",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "ffmpeg-static": "^5.3.0",
+    "typescript": "^5.9.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license":
