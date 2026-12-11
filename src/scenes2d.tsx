@@ -42,6 +42,9 @@ const Sea: React.FC<P & {y?: number; rough?: number; tint?: string}> = ({f, y = 
       return <rect key={i} x={x} y={y + 30 + random(`fy${i}`) * 300} width={60 + random(`fw${i}`) * 90} height={4} rx={2} fill="rgba(243,237,226,0.35)" />;
     })}
     <WaveHighlights f={f} y={y + 12} />
+    {new Array(6).fill(0).map((_, i) => (
+      <path key={`reflection-${i}`} d={`M${520 + i * 180} ${y + 220 + (i % 2) * 34} q55 -10 110 0 q55 10 110 0`} stroke="rgba(242,165,58,0.12)" strokeWidth={8} fill="none" />
+    ))}
   </g>
 );
 
@@ -91,9 +94,11 @@ const LampGlow: React.FC<P & {x: number; y: number; r?: number}> = ({f, x, y, r 
 
 const Desk: React.FC<{y?: number}> = ({y = 760}) => (
   <g>
-    <rect x={420} y={y} width={1080} height={34} rx={6} fill="#5b3c25" />
+    <rect x={420} y={y} width={1080} height={34} rx={6} fill="#6f4728" />
+    {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M${470 + i * 170} ${y + 8} q60 -8 120 0`} stroke="rgba(243,198,126,0.18)" strokeWidth={4} fill="none" />)}
     <rect x={440} y={y + 34} width={1040} height={300} fill="#3e2918" />
     <rect x={440} y={y + 34} width={1040} height={10} fill="rgba(0,0,0,0.3)" />
+    <path d={`M470 ${y + 70} H1450 M470 ${y + 140} H1450 M470 ${y + 210} H1450`} stroke="rgba(197,139,75,0.12)" strokeWidth={5} />
   </g>
 );
 
@@ -105,6 +110,7 @@ const Chair: React.FC<{x: number; y: number; scale?: number; rot?: number; color
   <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${scale})`}>
     <GroundShadow x={0} y={10} w={190} o={0.3} />
     <path d="M-72 -155 Q0 -190 72 -155 L58 -18 Q0 8 -58 -18 Z" fill={color} stroke="#14110f" strokeWidth={10} />
+    <path d="M-54 -120 Q0 -145 54 -120 M-52 -80 Q0 -105 52 -80" stroke="rgba(243,237,226,0.16)" strokeWidth={6} fill="none" />
     <path d="M-54 -16 L-82 115 M54 -16 L82 115 M-82 115 L82 115" stroke="#171311" strokeWidth={14} fill="none" strokeLinecap="round" />
     <path d="M-58 -105 Q0 -130 58 -105" stroke="rgba(243,237,226,0.14)" strokeWidth={8} fill="none" />
   </g>
@@ -122,6 +128,7 @@ const WaveHighlights: React.FC<P & {y: number; count?: number; color?: string}> 
 
 const DocumentContent: React.FC<{x: number; y: number; w: number; h: number; title?: string; redaction?: number}> = ({x, y, w, h, title = 'CASE FILE 001', redaction = 0}) => (
   <g transform={`translate(${x} ${y})`}>
+    <path d={`M${-w / 2 + 24} ${-h / 2 + 16} H${w / 2 - 24} V${h / 2 - 16} H${-w / 2 + 24} Z`} fill="rgba(255,255,255,0.22)" />
     <text x={-w / 2 + 28} y={-h / 2 + 42} fontFamily={theme.fonts.type} fontSize={22} fill="#3b3127">{title}</text>
     <text x={w / 2 - 28} y={-h / 2 + 42} textAnchor="end" fontFamily={theme.fonts.type} fontSize={17} fill="#7c6c59">ARCHIVE · 1967</text>
     <path d={`M${-w / 2 + 28} ${-h / 2 + 62} H${w / 2 - 28}`} stroke="#a58e70" strokeWidth={3} />
@@ -489,7 +496,8 @@ const Cabinet: React.FC<P> = ({f}) => {
         <rect width={320} height={560} rx={8} fill="#5f6266" />
         {[0, 1, 2, 3].map((i) => (
           <g key={i} transform={`translate(${i === 1 ? out * 60 : 0} ${20 + i * 135})`}>
-            <rect x={16} width={288} height={120} rx={6} fill={i === 1 ? '#74787d' : '#6a6e73'} />
+            <rect x={16} width={288} height={120} rx={6} fill={i === 1 ? '#74787d' : '#6a6e73'} stroke="#aeb1ad" strokeWidth={3} opacity={0.95} />
+            <text x={42} y={36} fontFamily={theme.fonts.type} fontSize={16} fill="#d9cfbd">FILE {String(i + 1).padStart(2, '0')}</text>
             <rect x={130} y={50} width={60} height={14} rx={7} fill="#2c2e31" />
             {i === 1 ? [0, 1, 2, 3, 4].map((j) => <rect key={j} x={300 + j * 8} y={-20 - j * 2} width={6} height={60} fill="#c9a46a" />) : null}
           </g>
