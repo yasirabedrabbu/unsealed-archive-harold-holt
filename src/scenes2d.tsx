@@ -512,7 +512,7 @@ const Files: React.FC<P & {variant: 'lift' | 'seal' | 'redact'}> = ({f, variant}
           const lift = me ? Math.min(1, f / 40) : 0;
            return (
              <g key={i} transform={me ? `rotate(${-lift * 6} ${x + 70} ${y})` : undefined}>
-               <rect x={x} y={y - lift * 80} width={140} height={120} rx={6} fill={me ? '#e2bd7d' : '#8f7550'} />
+               <rect x={x} y={y - lift * 80} width={140} height={120} rx={6} fill={me ? '#f0d49a' : '#c9a46a'} stroke="#6b4a2b" strokeWidth={4} />
                <rect x={x + 14} y={y - lift * 80 + 20} width={112} height={7} rx={3} fill="#3b2b1e" opacity={0.7} />
                <rect x={x + 14} y={y - lift * 80 + 42} width={82} height={6} rx={3} fill="#3b2b1e" opacity={0.55} />
                <text x={x + 70} y={y - lift * 80 + 92} textAnchor="middle" fontFamily={theme.fonts.type} fontSize={14} fill="#3b2b1e">{me ? 'HOLT' : 'ARCHIVE'}</text>

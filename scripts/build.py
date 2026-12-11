@@ -203,15 +203,19 @@ captions = []
 for pg in pages:
     ws = [dict(w=w['w'], t0=round(T(w['f'], w['a']), 3), t1=round(T(w['f'], w['b']), 3)) for w in pg]
     for j in range(1, len(ws)):
-        if ws[j]['t0'] < ws[j - 1]['t0']:
-            ws[j]['t0'] = ws[j - 1]['t0']
+        if ws[j]['t0'] < ws[j - 1]['t1']:
+            ws[j]['t0'] = ws[j - 1]['t1']
         if ws[j]['t1'] < ws[j]['t0'] + 0.05:
             ws[j]['t1'] = ws[j]['t0'] + 0.05
     captions.append(dict(t0=ws[0]['t0'], t1=ws[-1]['t1'] + 0.18, words=ws))
 for k in range(len(captions) - 1):
     if captions[k]['t1'] > captions[k + 1]['t0']:
-        captions[k]['t1'] = captions[k + 1]['t0']
-    captions[k]['t1'] = max(captions[k]['t1'], captions[k]['words'][-1]['t1'])
+        shift = captions[k]['words'][-1]['t1'] - captions[k + 1]['t0']
+        captions[k + 1]['t0'] += shift
+        for word in captions[k + 1]['words']:
+            word['t0'] += shift
+            word['t1'] += shift
+    captions[k]['t1'] = max(captions[k]['words'][-1]['t1'] + 0.02, captions[k + 1]['t0'])
 
 # ---------------- shots
 FOC = {1: (27, 52), 2: (55, 58), 3: (38, 55), 4: (60, 55), 5: (50, 60), 6: (45, 72), 7: (30, 60), 8: (55, 52), 9: (50, 55),

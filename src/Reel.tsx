@@ -40,7 +40,7 @@ const ReelCaptions: React.FC<{start: number; end: number}> = ({start, end}) => {
   const inP = interpolate(t, [page.t0 - 0.05, page.t0 + 0.12], [0, 1], {...cl, easing: E.outCubic});
   return (
     <div style={{position: 'absolute', left: 72, right: 72, top: 1230, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}>
-      <div style={{maxWidth: 900, padding: '16px 24px 18px', borderRadius: 20, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 10px', background: 'rgba(8,6,4,0.78)', border: '2px solid rgba(242,165,58,0.38)', boxShadow: '0 12px 34px rgba(0,0,0,0.4)', opacity: inP, transform: `translateY(${(1 - inP) * 20}px) scale(${0.96 + inP * 0.04})`}}>
+      <div style={{maxWidth: 900, padding: '0 12px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 10px', opacity: inP, transform: `translateY(${(1 - inP) * 20}px) scale(${0.96 + inP * 0.04})`}}>
         {page.words.map((w, i) => {
           const active = t >= w.t0 - 0.02 && t < w.t1 + 0.03;
           const said = t >= w.t0;

@@ -19,10 +19,8 @@ export const Captions: React.FC = () => {
     <div style={{position: 'absolute', left: 72, right: 72, bottom: 92, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}>
       <div
         style={{
-          maxWidth: 1500, padding: '18px 30px 20px', borderRadius: 22,
+          maxWidth: 1500, padding: '0 12px',
           display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 2,
-          background: 'rgba(8,6,4,0.78)', border: '2px solid rgba(242,165,58,0.38)',
-          boxShadow: '0 12px 34px rgba(0,0,0,0.35)',
           opacity: outP, transform: `translateY(${(1 - inP) * 18 + (1 - outP) * 10}px) scale(${0.97 + inP * 0.03})`,
         }}
       >
@@ -38,7 +36,7 @@ export const Captions: React.FC = () => {
                 background: active ? theme.colors.amber : 'transparent',
                 borderRadius: 10, padding: '0 8px',
                 opacity: wp, transform: `translateY(${(1 - wp) * 14}px) scale(${active ? 1.04 : 0.98 + 0.02 * wp})`,
-                textShadow: '0 3px 16px rgba(0,0,0,0.95), 0 0 3px rgba(0,0,0,0.9), 0 1px 0 rgba(0,0,0,0.8)',
+                textShadow: '0 3px 16px rgba(0,0,0,0.98), 0 0 3px rgba(0,0,0,0.95), 0 1px 0 rgba(0,0,0,0.8)',
                 display: 'inline-block',
               }}
             >
