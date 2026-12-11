@@ -2,7 +2,7 @@ import re, json, subprocess, math, os, wave, shutil
 import numpy as np
 
 SR = 44100
-FPS = 30
+FPS = 60
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UP = os.environ.get('VOICE_DIR', os.path.join(ROOT, 'assets', 'voice'))  # 1.mp3/2.mp3/3.mp3 + .srt
 OUT = os.path.join(ROOT, 'public')
@@ -685,15 +685,17 @@ duck = (1.0 - 0.58 * smooth(act, 0.12, 0.6)).astype(np.float32)
 mL *= duck; mR *= duck
 
 # ---------------- mix + loudness
+SFX_VOL = 0.40  # background sound effects
 mix = np.zeros((2, N), dtype=np.float32)
-mix[0] = voice + mL + sfx_buf[0] * 0.55
-mix[1] = voice + mR + sfx_buf[1] * 0.55
+mix[0] = voice + mL + sfx_buf[0] * SFX_VOL
+mix[1] = voice + mR + sfx_buf[1] * SFX_VOL
 mix = mix[:, :int(TOTAL * SR)]
-tmp = 'mix_raw.wav'
+tmp = os.path.join(OUT, 'audio', 'mix_raw.wav')
 pcm = (np.clip(mix, -1, 1).T * 32767).astype('<i2')
 with wave.open(tmp, 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 subprocess.run([FFMPEG, '-y', '-v', 'error', '-i', tmp, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-ar', '44100', f'{OUT}/audio/master.wav'], check=True)
+os.remove(tmp)
 
 json.dump(dict(fps=FPS, duration=round(TOTAL, 3), voiceEnd=round(VOICE_END, 3), shots=shots, captions=captions, overlays=OV),
           open(f'{OUT}/timeline.json', 'w'), indent=1)

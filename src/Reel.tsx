@@ -7,6 +7,7 @@ import {Overlays} from './overlays';
 import {Logo} from './logo';
 import {theme} from './theme';
 import timeline from './timeline.json';
+import {useV} from './vtime';
 
 const {colors: C, fonts: F, ease: E} = theme;
 const cl = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -66,7 +67,7 @@ const ReelCaptions: React.FC<{start: number; end: number}> = ({start, end}) => {
 };
 
 const Hook: React.FC<{hook: string; sub: string}> = ({hook, sub}) => {
-  const f = useCurrentFrame();
+  const f = useV();
   const p = interpolate(f, [0, 12], [0, 1], {...cl, easing: E.outExpo});
   const out = interpolate(f, [80, 92], [1, 0], cl);
   return (
@@ -80,7 +81,7 @@ const Hook: React.FC<{hook: string; sub: string}> = ({hook, sub}) => {
 };
 
 const EndCard: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useV();
   const p = interpolate(f, [0, 14], [0, 1], {...cl, easing: E.outExpo});
   return (
     <AbsoluteFill style={{background: `rgba(10,8,6,${0.82 * p})`, alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 30}}>
@@ -115,7 +116,7 @@ export const Reel: React.FC<ReelProps> = ({start, end, hook, sub}) => {
         </Sequence>
       </div>
       <ReelCaptions start={start} end={end} />
-      <Sequence durationInFrames={95} name="hook">
+      <Sequence durationInFrames={Math.round(95 * fps / 30)} name="hook">
         <Hook hook={hook} sub={sub} />
       </Sequence>
       <div style={{position: 'absolute', top: 70, left: 0, right: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 14, opacity: 0.8}}>

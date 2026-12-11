@@ -14,7 +14,7 @@ const shadow = '0 4px 22px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.8)';
 const useF = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  return {f, fps};
+  return {f: f / (fps / 30), fps: 30};
 };
 
 const Letters: React.FC<{text: string; f: number; delay?: number; step?: number; style?: React.CSSProperties}> = ({text, f, delay = 0, step = 2, style}) => (
@@ -454,9 +454,9 @@ export const Overlays: React.FC = () => {
         const C_ = MAP[o.kind];
         if (!C_) return null;
         const from = Math.round(o.t0 * fps);
-        const D = Math.round(o.dur * fps);
+        const D = Math.round(o.dur * 30);
         return (
-          <Sequence key={i} from={from} durationInFrames={D}>
+          <Sequence key={i} from={from} durationInFrames={Math.round(o.dur * fps)}>
             <C_ o={o} D={D} />
           </Sequence>
         );
