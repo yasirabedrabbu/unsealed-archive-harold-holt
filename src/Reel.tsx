@@ -39,8 +39,8 @@ const ReelCaptions: React.FC<{start: number; end: number}> = ({start, end}) => {
   if (!page) return null;
   const inP = interpolate(t, [page.t0 - 0.05, page.t0 + 0.12], [0, 1], {...cl, easing: E.outCubic});
   return (
-    <div style={{position: 'absolute', left: 70, right: 70, top: 1180, display: 'flex', justifyContent: 'center'}}>
-      <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 14px', opacity: inP, transform: `translateY(${(1 - inP) * 20}px) scale(${0.94 + inP * 0.06})`}}>
+    <div style={{position: 'absolute', left: 72, right: 72, top: 1230, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}>
+      <div style={{maxWidth: 900, padding: '16px 24px 18px', borderRadius: 20, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 10px', background: 'rgba(8,6,4,0.78)', border: '2px solid rgba(242,165,58,0.38)', boxShadow: '0 12px 34px rgba(0,0,0,0.4)', opacity: inP, transform: `translateY(${(1 - inP) * 20}px) scale(${0.96 + inP * 0.04})`}}>
         {page.words.map((w, i) => {
           const active = t >= w.t0 - 0.02 && t < w.t1 + 0.03;
           const said = t >= w.t0;
@@ -48,11 +48,11 @@ const ReelCaptions: React.FC<{start: number; end: number}> = ({start, end}) => {
             <span
               key={i}
               style={{
-                fontFamily: F.body, fontWeight: 800, fontSize: 74, lineHeight: '86px', textTransform: 'uppercase',
-                padding: '0 14px', borderRadius: 14,
+                fontFamily: F.body, fontWeight: 800, fontSize: 62, lineHeight: '74px', textTransform: 'uppercase',
+                padding: '0 10px', borderRadius: 12,
                 color: active ? '#120f0c' : said ? C.paper : 'rgba(243,237,226,0.55)',
                 background: active ? C.amber : 'transparent',
-                transform: `scale(${active ? 1.06 : 1})`,
+                transform: `translateY(${active ? -2 : 0}px) scale(${active ? 1.06 : 1})`,
                 textShadow: active ? 'none' : '0 4px 18px rgba(0,0,0,0.95), 0 0 3px #000',
                 display: 'inline-block',
               }}

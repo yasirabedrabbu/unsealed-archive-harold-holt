@@ -10,6 +10,11 @@ const exitP = (f: number, D: number) => interpolate(f, [D - 10, D], [1, 0], {...
 const inP = (f: number, d = 0, len = 18) => interpolate(f, [d, d + len], [0, 1], {...cl, easing: E.outExpo});
 const sp = (f: number, fps: number, d = 0, cfg: any = SP.pop) => Math.max(0, spring({frame: f - d, fps, config: cfg}));
 const shadow = '0 4px 22px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.8)';
+const PRIMARY_OVERLAYS = new Set([
+  'dateType', 'yearCount', 'brandTitle', 'caseTitle', 'chapter', 'stat', 'quote',
+  'location', 'bigtext', 'legend', 'theory', 'stamp', 'stack', 'verdict', 'big85', 'endcard',
+]);
+const overlayLane = (kind: string) => PRIMARY_OVERLAYS.has(kind) ? 'primary' : kind;
 
 const useF = () => {
   const f = useCurrentFrame();
@@ -454,9 +459,16 @@ export const Overlays: React.FC = () => {
         const C_ = MAP[o.kind];
         if (!C_) return null;
         const from = Math.round(o.t0 * fps);
-        const D = Math.round(o.dur * 30);
+        const lane = overlayLane(o.kind);
+        const nextSameLane = (timeline.overlays as any[])
+          .slice(i + 1)
+          .find((candidate) => overlayLane(candidate.kind) === lane && candidate.t0 >= o.t0);
+        const effectiveDur = nextSameLane
+          ? Math.min(o.dur, Math.max(0.45, nextSameLane.t0 - o.t0))
+          : o.dur;
+        const D = Math.round(effectiveDur * 30);
         return (
-          <Sequence key={i} from={from} durationInFrames={Math.round(o.dur * fps)}>
+          <Sequence key={i} from={from} durationInFrames={Math.max(1, Math.round(effectiveDur * fps))}>
             <C_ o={o} D={D} />
           </Sequence>
         );

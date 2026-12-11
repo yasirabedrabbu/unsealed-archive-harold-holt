@@ -24,8 +24,8 @@ export const BgMesh: React.FC = () => {
 export const Legibility: React.FC = () => (
   <AbsoluteFill
     style={{
-      background:
-        'linear-gradient(to top, rgba(8,6,4,0.80) 0%, rgba(8,6,4,0.46) 17%, rgba(8,6,4,0) 40%), linear-gradient(to bottom, rgba(8,6,4,0.35) 0%, rgba(8,6,4,0) 16%)',
+      background: 'linear-gradient(to top, rgba(8,6,4,0.80) 0%, rgba(8,6,4,0.46) 17%, rgba(8,6,4,0) 40%), linear-gradient(to bottom, rgba(8,6,4,0.35) 0%, rgba(8,6,4,0) 16%)',
+      translate: '-1px 0px'
     }}
   />
 );

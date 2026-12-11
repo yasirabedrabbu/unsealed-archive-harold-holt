@@ -5,6 +5,10 @@ import {Person} from './character';
 
 const C = theme.colors;
 type P = {f: number};
+const AU_FACE = {
+  head: 'faces/au.png',
+  mouths: ['faces/au-mouth-closed.png', 'faces/au-mouth-a.png', 'faces/au-mouth-o.png', 'faces/au-mouth-e.png'],
+};
 
 /* ---------- primitives ---------- */
 const wave = (y: number, amp: number, len: number, ph: number) => {
@@ -116,6 +120,25 @@ const WaveHighlights: React.FC<P & {y: number; count?: number; color?: string}> 
   </g>
 );
 
+const DocumentContent: React.FC<{x: number; y: number; w: number; h: number; title?: string; redaction?: number}> = ({x, y, w, h, title = 'CASE FILE 001', redaction = 0}) => (
+  <g transform={`translate(${x} ${y})`}>
+    <text x={-w / 2 + 28} y={-h / 2 + 42} fontFamily={theme.fonts.type} fontSize={22} fill="#3b3127">{title}</text>
+    <text x={w / 2 - 28} y={-h / 2 + 42} textAnchor="end" fontFamily={theme.fonts.type} fontSize={17} fill="#7c6c59">ARCHIVE · 1967</text>
+    <path d={`M${-w / 2 + 28} ${-h / 2 + 62} H${w / 2 - 28}`} stroke="#a58e70" strokeWidth={3} />
+    {new Array(7).fill(0).map((_, i) => {
+      const width = i % 3 === 2 ? w * 0.58 : w - 56;
+      const blocked = redaction > 0.35 && (i === 2 || i === 5);
+      return (
+        <g key={i}>
+          <rect x={-w / 2 + 28} y={-h / 2 + 88 + i * 30} width={width} height={9} rx={4} fill={blocked ? '#171311' : '#8d8171'} opacity={blocked ? Math.min(1, redaction * 1.2) : 0.75} />
+          {blocked ? <rect x={-w / 2 + 28 + width + 12} y={-h / 2 + 88 + i * 30} width={Math.max(0, w - width - 68)} height={9} rx={4} fill="#8d8171" opacity={0.6} /> : null}
+        </g>
+      );
+    })}
+    <text x={w / 2 - 30} y={h / 2 - 22} textAnchor="end" fontFamily={theme.fonts.type} fontSize={18} fill="#b22222" opacity={0.85}>EVIDENCE COPY</text>
+  </g>
+);
+
 const SubscribeFollow: React.FC<P & {outro?: boolean}> = ({f, outro = false}) => {
   const p = Math.min(1, Math.max(0, f / 18));
   return (
@@ -161,9 +184,7 @@ const Folder: React.FC<{x: number; y: number; w?: number; open?: number; seal?: 
       {open > 0 ? (
         <g>
           <rect x={-w / 2 + 16} y={-h / 2 + 14} width={w - 32} height={h - 28} fill="#F3EDE2" />
-          {new Array(6).fill(0).map((_, i) => (
-            <rect key={i} x={-w / 2 + 40} y={-h / 2 + 40 + i * 30} width={(w - 80) * (i % 3 === 2 ? 0.6 : 1)} height={10} fill="#8a8172" />
-          ))}
+          <DocumentContent x={0} y={0} w={w - 32} h={h - 28} redaction={redact} />
           {new Array(3).fill(0).map((_, i) => (
             <rect key={i} x={-w / 2 + 40} y={-h / 2 + 66 + i * 60} width={(w - 80) * 0.7 * Math.min(1, Math.max(0, redact * 3 - i))} height={20} fill="#0d0c0b" />
           ))}
@@ -240,7 +261,7 @@ const BeachWalk: React.FC<P> = ({f}) => (
     <Sea f={f} y={430} rough={1.6} />
     <path d="M-40 640 Q960 560 1960 640 L1960 1120 L-40 1120 Z" fill="#b39d78" />
     {[700, 830, 960, 1090, 1220].map((x, i) => (
-      <Person key={i} x={x + (f * 0.6) % 40} y={930 + (i % 2) * 16} s={0.5} outfit={i === 2 ? 'holt' : 'friend'} act={i === 2 && f > 70 ? 'point' : 'walk'} f={f + i * 5} seed={`b${i}`} />
+     <Person key={i} x={x + (f * 0.6) % 40} y={930 + (i % 2) * 16} s={0.5} outfit={i === 2 ? 'holt' : 'friend'} act={i === 2 && f > 70 ? 'point' : 'walk'} f={f + i * 5} seed={`b${i}`} face={i === 2 ? AU_FACE : undefined} talk={i === 2} />
     ))}
   </>
 );
@@ -422,7 +443,7 @@ const Office: React.FC<P> = ({f}) => (
     <rect x={1260} y={160} width={420} height={420} fill="#5f6c74" />
     <path d="M1470 160 L1470 580 M1260 370 L1680 370" stroke="#2d2721" strokeWidth={14} />
     <path d={`M1260 580 L1680 580 L${1500 + Math.sin(f / 40) * 20} 1080 L${900 + Math.sin(f / 40) * 20} 1080 Z`} fill="rgba(200,210,220,0.08)" />
-    <Person x={960} y={980} s={0.72} outfit="holt" act="write" f={f} seed="ho" />
+     <Person x={960} y={980} s={0.72} outfit="holt" act="write" f={f} seed="ho" face={AU_FACE} talk />
     <Desk y={780} />
     <Folder x={1180} y={760} w={220} open={1} rot={6} />
     <g transform="translate(560 300)">
@@ -489,7 +510,14 @@ const Files: React.FC<P & {variant: 'lift' | 'seal' | 'redact'}> = ({f, variant}
           const y = 160 + Math.floor(i / 6) * 150;
           const me = i === 8;
           const lift = me ? Math.min(1, f / 40) : 0;
-          return <rect key={i} x={x} y={y - lift * 80} width={140} height={120} rx={6} fill={me ? '#e2bd7d' : '#8f7550'} transform={me ? `rotate(${-lift * 6} ${x + 70} ${y})` : undefined} />;
+           return (
+             <g key={i} transform={me ? `rotate(${-lift * 6} ${x + 70} ${y})` : undefined}>
+               <rect x={x} y={y - lift * 80} width={140} height={120} rx={6} fill={me ? '#e2bd7d' : '#8f7550'} />
+               <rect x={x + 14} y={y - lift * 80 + 20} width={112} height={7} rx={3} fill="#3b2b1e" opacity={0.7} />
+               <rect x={x + 14} y={y - lift * 80 + 42} width={82} height={6} rx={3} fill="#3b2b1e" opacity={0.55} />
+               <text x={x + 70} y={y - lift * 80 + 92} textAnchor="middle" fontFamily={theme.fonts.type} fontSize={14} fill="#3b2b1e">{me ? 'HOLT' : 'ARCHIVE'}</text>
+             </g>
+           );
         })
       : null}
     {variant === 'seal' ? <Folder x={960} y={420} w={520} seal={0.6 + Math.sin(f / 8) * 0.4} rot={-3} /> : null}
@@ -503,7 +531,7 @@ const Meeting: React.FC<P> = ({f}) => (
     <Room wall="#2a2622" />
     <rect x={760} y={120} width={400} height={240} fill="#384048" />
     <path d="M800 320 L880 240 L960 290 L1060 180 L1120 220" stroke={C.amber} strokeWidth={8} fill="none" />
-    <Person x={960} y={900} s={0.6} outfit="holt" act={f % 120 < 60 ? 'point' : 'idle'} f={f} seed="me" />
+     <Person x={960} y={900} s={0.6} outfit="holt" act={f % 120 < 60 ? 'point' : 'idle'} f={f} seed="me" face={AU_FACE} talk />
     <path d="M460 800 L1460 800 L1600 1080 L320 1080 Z" fill="#4a3220" />
     {[560, 760, 1160, 1360].map((x, i) => (
       <g key={i} transform={`translate(${x} ${760 + Math.abs(x - 960) * 0.1})`}>
