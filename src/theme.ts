@@ -21,6 +21,7 @@ export const theme = {
     type: "'Special Elite', 'Courier New', monospace",
   },
   ease: {
+    linear: Easing.linear,
     outExpo: Easing.bezier(0.16, 1, 0.3, 1),
     outBack: Easing.bezier(0.34, 1.56, 0.64, 1),
     inOutSine: Easing.inOut(Easing.sin),
