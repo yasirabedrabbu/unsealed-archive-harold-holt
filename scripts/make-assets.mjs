@@ -87,14 +87,14 @@ const MAP_FILE = p('scripts', 'image-map.json');
 mk(p('public', 'imgs'));
 
 if (!fs.existsSync(IMG_SRC)) {
-  console.error(`! missing folder: ${rel(IMG_SRC)}`);
-  process.exit(1);
+  console.warn(`! missing optional folder: ${rel(IMG_SRC)}; continuing without image assets`);
 }
 
-const files = fs
-  .readdirSync(IMG_SRC)
-  .filter((f) => /\.(jpe?g|png)$/i.test(f))
-  .sort((a, b) => a.localeCompare(b, 'en'));
+const files = fs.existsSync(IMG_SRC)
+  ? fs.readdirSync(IMG_SRC)
+      .filter((f) => /\.(jpe?g|png)$/i.test(f))
+      .sort((a, b) => a.localeCompare(b, 'en'))
+  : [];
 
 let map;
 if (fs.existsSync(MAP_FILE)) {

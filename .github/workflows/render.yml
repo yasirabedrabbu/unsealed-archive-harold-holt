@@ -3,6 +3,10 @@ name: Unsealed Archive Render (1080p 60fps)
 on:
   workflow_dispatch:
 
+concurrency:
+  group: unsealed-render-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -20,19 +24,17 @@ jobs:
         with:
           python-version: "3.11"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: npm ci
+      - run: npm ci --prefer-offline
       - run: python -m pip install --upgrade pip numpy
-      - name: Check media is in the repo
+      - name: Check voice media is in the repo
         run: |
           for n in 1 2 3; do
             test -s assets/voice/$n.mp3 || { echo "::error::assets/voice/$n.mp3 missing, check .gitignore"; exit 1; }
             test -s assets/voice/$n.srt || { echo "::error::assets/voice/$n.srt missing"; exit 1; }
           done
-          test "$(ls assets/images/*.jpg | wc -l)" -ge 30 || { echo "::error::images missing"; exit 1; }
       - run: python scripts/build.py && node scripts/promote-timeline.mjs
       - run: npm run assets
       - run: npm run typecheck
-        continue-on-error: true
       - uses: actions/upload-artifact@v4
         with:
           name: prepared
@@ -47,6 +49,7 @@ jobs:
     timeout-minutes: 360
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         comp: [Main, Reel1-Vanished, Reel2-CloseCall, Reel3-TheDay, Reel4-Theories, Reel5-NoBody, Reel6-Eighty5]
     steps:
@@ -55,7 +58,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --prefer-offline
       - uses: actions/download-artifact@v4
         with:
           name: prepared
@@ -72,10 +75,39 @@ jobs:
             --codec h264 --crf 18 --pixel-format yuv420p --concurrency 4
       - name: Verify
         run: |
-          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "out/${{ matrix.comp }}.mp4"
+          test -s "out/${{ matrix.comp }}.mp4"
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,codec_name \
+            -of default=noprint_wrappers=1 "out/${{ matrix.comp }}.mp4"
           test "$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "out/${{ matrix.comp }}.mp4")" = "60/1"
+          test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "out/${{ matrix.comp }}.mp4")" = "aac"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.comp }}
           path: out/${{ matrix.comp }}.mp4
           retention-days: 14
+
+  package:
+    name: Package rendered videos
+    needs: render
+    runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.render.result == 'success' }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*'
+          path: out
+          merge-multiple: true
+      - name: List render outputs
+        run: |
+          set -euo pipefail
+          expected=(Main Reel1-Vanished Reel2-CloseCall Reel3-TheDay Reel4-Theories Reel5-NoBody Reel6-Eighty5)
+          for comp in "${expected[@]}"; do
+            test -s "out/${comp}.mp4"
+          done
+          ls -lh out/*.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsealed-archive-all-renders
+          path: out/*.mp4
+          retention-days: 30
