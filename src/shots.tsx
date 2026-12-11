@@ -1,9 +1,10 @@
 import React from 'react';
-import {AbsoluteFill, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Scene2D} from './scenes2d';
 import {theme} from './theme';
 import timeline from './timeline.json';
 
-const {ease, w} = theme;
+const {ease} = theme;
 type Shot = {img: number; start: number; end: number; preset: string; trans: string; fx: number; fy: number};
 const shots = timeline.shots as Shot[];
 const OVL: Record<string, number> = {cut: 0, fade: 14, whip: 9, flash: 0, dip: 0};
@@ -11,6 +12,7 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 const ShotView: React.FC<{s: Shot; dur: number; next?: Shot}> = ({s, dur, next}) => {
   const f = useCurrentFrame();
+  const {width: w} = useVideoConfig();
   const p0 = Math.min(1, Math.max(0, f / Math.max(1, dur)));
 
   let z = 1.1, px = 0;
@@ -48,15 +50,15 @@ const ShotView: React.FC<{s: Shot; dur: number; next?: Shot}> = ({s, dur, next})
 
   return (
     <AbsoluteFill style={{opacity, transform: `translateX(${tx}px) scale(${inScale})`, overflow: 'hidden'}}>
-      <Img
-        src={staticFile(`imgs/img${String(s.img).padStart(2, '0')}.jpg`)}
+      <AbsoluteFill
         style={{
-          position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover',
           transformOrigin: `${s.fx}% ${s.fy}%`,
           transform: `translate3d(${px + bx}px, ${by}px, 0) scale(${z})`,
           filter: bright !== 1 ? `brightness(${bright})` : undefined,
         }}
-      />
+      >
+        <Scene2D id={s.img} f={f} />
+      </AbsoluteFill>
       {s.trans === 'flash' ? (
         <AbsoluteFill style={{background: theme.colors.amber, opacity: interpolate(f, [0, 7], [0.55, 0], {...clamp, easing: ease.outCubic}), mixBlendMode: 'screen'}} />
       ) : null}
