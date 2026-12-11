@@ -37,6 +37,7 @@ const Sea: React.FC<P & {y?: number; rough?: number; tint?: string}> = ({f, y = 
       const x = (random(`fm${i}`) * 2200 + f * (1 + random(`fs${i}`)) * 2) % 2100 - 90;
       return <rect key={i} x={x} y={y + 30 + random(`fy${i}`) * 300} width={60 + random(`fw${i}`) * 90} height={4} rx={2} fill="rgba(243,237,226,0.35)" />;
     })}
+    <WaveHighlights f={f} y={y + 12} />
   </g>
 );
 
@@ -91,6 +92,65 @@ const Desk: React.FC<{y?: number}> = ({y = 760}) => (
     <rect x={440} y={y + 34} width={1040} height={10} fill="rgba(0,0,0,0.3)" />
   </g>
 );
+
+const GroundShadow: React.FC<{x: number; y: number; w?: number; o?: number}> = ({x, y, w = 260, o = 0.34}) => (
+  <ellipse cx={x} cy={y} rx={w / 2} ry={w * 0.12} fill="#090807" opacity={o} />
+);
+
+const Chair: React.FC<{x: number; y: number; scale?: number; rot?: number; color?: string}> = ({x, y, scale = 1, rot = 0, color = '#24211d'}) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${scale})`}>
+    <GroundShadow x={0} y={10} w={190} o={0.3} />
+    <path d="M-72 -155 Q0 -190 72 -155 L58 -18 Q0 8 -58 -18 Z" fill={color} stroke="#14110f" strokeWidth={10} />
+    <path d="M-54 -16 L-82 115 M54 -16 L82 115 M-82 115 L82 115" stroke="#171311" strokeWidth={14} fill="none" strokeLinecap="round" />
+    <path d="M-58 -105 Q0 -130 58 -105" stroke="rgba(243,237,226,0.14)" strokeWidth={8} fill="none" />
+  </g>
+);
+
+const WaveHighlights: React.FC<P & {y: number; count?: number; color?: string}> = ({f, y, count = 8, color = '#d9e1df'}) => (
+  <g fill="none" stroke={color} strokeLinecap="round">
+    {new Array(count).fill(0).map((_, i) => {
+      const x = (i * 280 + f * (1.2 + (i % 3) * 0.3)) % 2200 - 140;
+      const yy = y + (i % 3) * 42 + Math.sin(f / 18 + i) * 5;
+      return <path key={i} d={`M${x} ${yy} q35 -14 70 0 q35 14 70 0`} strokeWidth={4 + (i % 2) * 2} opacity={0.22 + (i % 3) * 0.08} />;
+    })}
+  </g>
+);
+
+const SubscribeFollow: React.FC<P & {outro?: boolean}> = ({f, outro = false}) => {
+  const p = Math.min(1, Math.max(0, f / 18));
+  return (
+    <g opacity={p} transform={`translate(960 ${outro ? 735 : 780}) scale(${0.82 + p * 0.18})`}>
+      <rect x={-360} y={-58} width={310} height={116} rx={24} fill="#c62828" />
+      <rect x={70} y={-58} width={290} height={116} rx={24} fill={C.amber} />
+      <text x={-205} y={18} textAnchor="middle" fontFamily={theme.fonts.display} fontSize={52} fill={C.paper}>SUBSCRIBE</text>
+      <text x={215} y={18} textAnchor="middle" fontFamily={theme.fonts.display} fontSize={52} fill="#17110d">FOLLOW</text>
+      <path d={`M-415 78 L415 78`} stroke={C.paper} strokeWidth={3} opacity={0.35 + Math.sin(f / 8) * 0.1} />
+    </g>
+  );
+};
+
+const NewspaperScene: React.FC<P> = ({f}) => {
+  const reveal = Math.min(1, f / 28);
+  const tilt = Math.sin(f / 24) * 1.2;
+  return (
+    <>
+      <rect width={1920} height={1080} fill="#171311" />
+      <rect x={350} y={100} width={1220} height={860} rx={18} fill="#2a211b" opacity={0.8} />
+      <g transform={`translate(960 530) rotate(${tilt}) scale(${0.82 + reveal * 0.18})`}>
+        <rect x={-560} y={-390} width={1120} height={780} fill="#e8ddc8" stroke="#a88d65" strokeWidth={12} />
+        <text x={0} y={-275} textAnchor="middle" fontFamily={theme.fonts.display} fontSize={92} fill="#1a1612">THE ARGUS</text>
+        <path d="M-500 -220 L500 -220" stroke="#1a1612" strokeWidth={8} />
+        <text x={0} y={-120} textAnchor="middle" fontFamily={theme.fonts.display} fontSize={66} fill="#b22222">PM MISSING</text>
+        <rect x={-440} y={-70} width={420} height={250} fill="#5f6b6d" opacity={0.7} />
+        <path d="M-400 130 Q-260 10 -120 130 M-400 165 Q-250 45 -100 165" stroke="#e8ddc8" strokeWidth={12} fill="none" opacity={0.8} />
+        {new Array(5).fill(0).map((_, i) => <rect key={i} x={50} y={-55 + i * 55} width={400 - (i % 2) * 70} height={14} fill="#72695e" opacity={0.8} />)}
+        <rect x={-440} y={225} width={890} height={16} fill="#72695e" />
+        <rect x={-440} y={260} width={710} height={16} fill="#72695e" />
+      </g>
+      <SubscribeFollow f={f} outro />
+    </>
+  );
+};
 
 const Folder: React.FC<{x: number; y: number; w?: number; open?: number; seal?: number; stamp?: string; redact?: number; rot?: number}> = ({x, y, w = 360, open = 0, seal = 0, stamp, redact = 0, rot = 0}) => {
   const h = w * 0.72;
@@ -340,6 +400,8 @@ const DeskScene: React.FC<P & {variant: 'open' | 'close' | 'brief' | 'sealed' | 
       <path d="M1400 440 L1480 470 L1450 510 Z" fill="#3a2c1e" />
       <Person x={960} y={980} s={0.74} outfit="archivist" act={variant === 'brief' ? 'idle' : variant === 'case' ? 'think' : variant === 'sealed' ? 'read' : 'write'} prop={variant === 'brief' ? 'briefcase' : variant === 'sealed' ? 'folder' : null} f={f} look={0.3} seed="ad" />
       <Desk y={780} />
+      <Chair x={560} y={900} scale={0.85} rot={-4} />
+      <GroundShadow x={960} y={1018} w={460} o={0.28} />
       {variant !== 'brief' && variant !== 'sealed' ? <Folder x={960} y={760} w={330} open={open} redact={variant === 'case' ? 0 : Math.min(1, f / 90)} rot={-4} /> : null}
       {variant === 'case' ? (
         <g>
@@ -516,6 +578,7 @@ export const Scene2D: React.FC<{id: number; f: number}> = ({id, f}) => {
     case 27: node = <Files f={f} variant="redact" />; break;
     case 28: node = <Surf f={f} swimmer />; break;
     case 29: node = <Search f={f} plane />; break;
+    case 30: node = <NewspaperScene f={f} />; break;
     default: node = <Surf f={f} />;
   }
   return (

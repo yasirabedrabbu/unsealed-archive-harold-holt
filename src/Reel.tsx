@@ -100,12 +100,14 @@ export const Reel: React.FC<ReelProps> = ({start, end, hook, sub}) => {
     <AbsoluteFill style={{background: '#000'}}>
       <Fonts />
       <BgMesh />
+      <Audio
+        src={staticFile('audio/master.wav')}
+        startFrom={sF}
+        endAt={sF + voiceLen}
+        volume={(fr) => interpolate(fr, [0, 6, voiceLen - 9, voiceLen], [0, 1, 1, 0], cl)}
+      />
       {/* the long episode, shifted so `start` is frame 0 */}
       <Sequence from={-sF} name="episode">
-        <Audio
-          src={staticFile('audio/master.wav')}
-          volume={(fr) => interpolate(fr - sF, [0, 6, voiceLen - 9, voiceLen], [0, 1, 1, 0], cl)}
-        />
         <Shots />
       </Sequence>
       <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(8,6,4,0.55) 0%, rgba(8,6,4,0) 22%, rgba(8,6,4,0) 52%, rgba(8,6,4,0.85) 100%)'}} />
